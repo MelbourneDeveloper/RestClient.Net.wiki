@@ -1,3 +1,3 @@
 > [Polly](https://github.com/App-vNext/Polly) is a .NET resilience and transient-fault-handling library that allows developers to express policies such as Retry, Circuit Breaker, Timeout, Bulkhead Isolation, and Fallback in a fluent and thread-safe manner.
 
-The `[Client](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/Client.cs)` class uses the Microsoft class HttpClient to make HTTP calls. 
+The [`Client`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/Client.cs) class uses the Microsoft class HttpClient to make HTTP calls. 
