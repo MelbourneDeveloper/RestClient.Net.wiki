@@ -32,3 +32,18 @@ UserPost userPost = await client.PostAsync<UserPost, UserPost>(new UserPost { ti
 var client = new Client(new NewtonsoftSerializationAdapter(), new Uri("https://jsonplaceholder.typicode.com"));
 await client.DeleteAsync("posts/1");
 ```
+
+### [Other Http Request Methods](https://github.com/MelbourneDeveloper/RestClient.Net/blob/71e41f1efd29f81209e67c4ef616cf32b21be937/RestClient.Net.UnitTests/UnitTests.cs#L81)
+
+```cs
+var baseUri = new Uri("https://www.google.com");
+var client = new Client(new NewtonsoftSerializationAdapter(), baseUri);
+var response = await client.SendAsync<string, object>(new Request<object>(
+    null,
+    null,
+    null,
+    HttpRequestMethod.Custom,
+    client,
+    default)
+{ CustomHttpRequestMethod = "HEAD" });
+```
