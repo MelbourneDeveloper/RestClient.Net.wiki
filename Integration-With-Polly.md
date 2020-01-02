@@ -4,6 +4,7 @@ The [`Client`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/
 
 Here is an example that would normally appear in ASP.NET Core style usage but can be used on any platform where the Microsoft IoC container is used. Please see this [article](https://docs.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-http-call-retries-exponential-backoff-polly) for more context.
 
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/204e89ea2fcf45b1803f9912118080d429024ff8/RestClient.Net.UnitTests/PollyTests.cs#L63)
 ```cs
 //Configure a Polly policy
 var policy = HttpPolicyExtensions
