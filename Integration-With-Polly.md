@@ -1,3 +1,39 @@
 > [Polly](https://github.com/App-vNext/Polly) is a .NET resilience and transient-fault-handling library that allows developers to express policies such as Retry, Circuit Breaker, Timeout, Bulkhead Isolation, and Fallback in a fluent and thread-safe manner.
 
-The [`Client`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/Client.cs) class uses the Microsoft class HttpClient to make HTTP calls. 
+The [`Client`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/Client.cs) class uses the Microsoft class HttpClient to make HTTP calls. The [`IHttpClientFactory`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/IHttpClientFactory.cs) allows for the construction of HttpClients to be handled by other libraries and frameworks. Polly integrates with Microsoft's dependency injection system and therefore Microsoft's Http Client Factory can be used in conjunction with RestClient.Net and Polly to achieve rich, policy-based fault handling. 
+
+Here is an example that would normally appear in ASP.NET Core style usage:
+
+```cs
+//Configure a Polly policy
+var policy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .OrResult(msg => msg.StatusCode == System.Net.HttpStatusCode.NotFound)
+    .WaitAndRetryAsync(6, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2,retryAttempt)));
+
+//Create a Microsoft IoC Container
+var serviceCollection = new ServiceCollection();
+var baseUri = new Uri("https://restcountries.eu/rest/v2/");
+serviceCollection.AddSingleton(typeof(ISerializationAdapter), typeof(NewtonsoftSerializationAdapter));
+            
+//Use the defult RestClient.Net client factory
+serviceCollection.AddSingleton(typeof(IClientFactory), typeof(ClientFactory));
+serviceCollection.AddSingleton(typeof(ILogger), typeof(ConsoleLogger));
+
+//Add the Polly policy to the named HttpClient instance
+serviceCollection.AddHttpClient("rc", (c) => { c.BaseAddress = baseUri; }).
+    SetHandlerLifetime(TimeSpan.FromMinutes(5)).
+    AddPolicyHandler(policy);
+            
+//Provides mapping for Microsoft's IHttpClientFactory (This is what makes the magic happen)
+serviceCollection.AddDependencyInjectionMapping();
+
+var serviceProvider = serviceCollection.BuildServiceProvider();
+var clientFactory = serviceProvider.GetService<IClientFactory>();
+
+//Create a Rest Client that will get the HttpClient by the name of rc
+var client = clientFactory.CreateClient("rc");
+
+//Make the call
+var response = await client.GetAsync<List<RestCountry>>();
+```
