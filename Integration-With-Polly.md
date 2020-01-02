@@ -38,3 +38,40 @@ var client = clientFactory.CreateClient("rc");
 //Make the call
 var response = await client.GetAsync<List<RestCountry>>();
 ```
+
+Policies can also be applied manually like so:
+
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/204e89ea2fcf45b1803f9912118080d429024ff8/RestClient.Net.UnitTests/PollyTests.cs#L22)
+```cs
+var tries = 0;
+
+var policy = HttpPolicyExtensions
+.HandleTransientHttpError()
+.OrResult(response => response.StatusCode == HttpStatusCode.NotFound)
+.RetryAsync(3);
+
+
+var client = new Client(
+new ProtobufSerializationAdapter(),
+null,
+new Uri(UnitTests.LocalBaseUriString),
+logger: null,
+httpClientFactory: UnitTests.GetTestClientFactory(),
+sendHttpRequestFunc: (httpClient, httpRequestMessageFunc, cancellationToken) =>
+{
+    return policy.ExecuteAsync(() =>
+    {
+        var httpRequestMessage = httpRequestMessageFunc.Invoke();
+
+        //On the third try change the Url to a the correct one
+        if (tries == 2) httpRequestMessage.RequestUri = new Uri("Person", UriKind.Relative);
+        tries++;
+        return httpClient.SendAsync(httpRequestMessage, cancellationToken);
+    });
+});
+
+var person = new Person { FirstName = "Bob", Surname = "Smith" };
+
+//Note the Uri here is deliberately incorrect. It will cause a 404 Not found response. This is to make sure that polly is working
+person = await client.PostAsync<Person, Person>(person, new Uri("person2", UriKind.Relative));
+```
