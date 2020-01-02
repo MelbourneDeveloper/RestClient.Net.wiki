@@ -16,7 +16,8 @@ var response = await client.GetAsync<List<RestCountry>>();
 ### Post / Put / Patch
 
 [*Protocol Buffers*](https://developers.google.com/protocol-buffers) (Binary)
-[Code Reference]((https://github.com/MelbourneDeveloper/RestClient.Net/blob/80d19ebc599027e2c68acb06a4e1f853683c3517/RestClient.Net.Samples/RestClient.Net.CoreSample/Program.cs#L25))
+
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/80d19ebc599027e2c68acb06a4e1f853683c3517/RestClient.Net.Samples/RestClient.Net.CoreSample/Program.cs#L25)
 ```cs
 var person = new Person { FirstName = "Bob", Surname = "Smith" };
 var client = new Client(new ProtobufSerializationAdapter(), new Uri("http://localhost:42908/person"));
