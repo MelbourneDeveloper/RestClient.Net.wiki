@@ -61,11 +61,14 @@ sendHttpRequestFunc: (httpClient, httpRequestMessageFunc, cancellationToken) =>
 {
     return policy.ExecuteAsync(() =>
     {
+        //This is code overrides the standard functionality inside the Client's SendAsync method and allows retries 
+
         var httpRequestMessage = httpRequestMessageFunc.Invoke();
 
         //On the third try change the Url to a the correct one
         if (tries == 2) httpRequestMessage.RequestUri = new Uri("Person", UriKind.Relative);
         tries++;
+
         return httpClient.SendAsync(httpRequestMessage, cancellationToken);
     });
 });
