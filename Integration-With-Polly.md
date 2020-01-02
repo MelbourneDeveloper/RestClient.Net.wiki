@@ -39,7 +39,7 @@ var client = clientFactory.CreateClient("rc");
 var response = await client.GetAsync<List<RestCountry>>();
 ```
 
-Policies can also be applied manually like so:
+Policies can also be applied manually like so. this code uses Polly to handle transient errors, but it's also possible to manually handle retries without Polly.
 
 [Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/204e89ea2fcf45b1803f9912118080d429024ff8/RestClient.Net.UnitTests/PollyTests.cs#L22)
 ```cs
@@ -49,7 +49,6 @@ var policy = HttpPolicyExtensions
 .HandleTransientHttpError()
 .OrResult(response => response.StatusCode == HttpStatusCode.NotFound)
 .RetryAsync(3);
-
 
 var client = new Client(
 new ProtobufSerializationAdapter(),
