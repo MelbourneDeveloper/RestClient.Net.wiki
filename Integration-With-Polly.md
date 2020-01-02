@@ -2,7 +2,7 @@
 
 The [`Client`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/Client.cs) class uses the Microsoft class HttpClient to make HTTP calls. The [`IHttpClientFactory`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net/IHttpClientFactory.cs) allows for the construction of HttpClients to be handled by other libraries and frameworks. Polly integrates with Microsoft's dependency injection system and therefore Microsoft's Http Client Factory can be used in conjunction with RestClient.Net and Polly to achieve rich, policy-based fault handling. 
 
-Here is an example that would normally appear in ASP.NET Core style usage:
+Here is an example that would normally appear in ASP.NET Core style usage but can be used on any platform where the Microsoft IoC container is used.
 
 ```cs
 //Configure a Polly policy
