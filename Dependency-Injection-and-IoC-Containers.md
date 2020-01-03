@@ -26,6 +26,7 @@ It allows for Unit Testing with no coupling with the RestClient.Net implementati
 
 This example uses StructureMap as an IoC container.
 
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/b85623345e704f2578f18b4de9af8f06431605ce/RestClient.Net.UnitTests/MicrosoftDependencyInjectionTests.cs#L77)
 ```cs
 var container = new Container(c =>
 {
@@ -46,6 +47,7 @@ var client = clientFactory.CreateClient("Test");
 ```
 This example uses a Microsoft Dependency Injection IoC container.
 
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/b85623345e704f2578f18b4de9af8f06431605ce/RestClient.Net.UnitTests/MicrosoftDependencyInjectionTests.cs#L61)
 ```cs
 var serviceCollection = new ServiceCollection();
 var baseUri = new Uri("https://restcountries.eu/rest/v2/");
