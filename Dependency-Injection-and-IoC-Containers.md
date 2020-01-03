@@ -22,7 +22,7 @@ public class PersonService
 ```
 It allows for Unit Testing with no coupling with the RestClient.Net implementation. 
 
-IoC Containers
+## IoC Containers
 
 This example uses StructureMap as an IoC container.
 
