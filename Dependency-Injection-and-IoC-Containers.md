@@ -20,7 +20,7 @@ public class PersonService
   }
 }
 ```
-It allows for Unit Testing with no coupling with the RestClient.Net implementation. 
+It allows for Unit Testing with no coupling with the RestClient.Net implementation. This pattern can be used in any application with existing http client code. It is not necessary to use the `Client` class which depends on Microsoft's HttpClient class.
 
 ## IoC Containers
 
