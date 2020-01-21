@@ -46,3 +46,9 @@ public async Task GetDefaultSerializationRestCountries()
     var countries = await client.GetAsync<List<RestCountry>>();
 }
 ```
+
+This serialization adapter is also recommended if the backend is an ASP Web API because System.Text.Json is compatible. Note that by default, this adapter uses case insensitive JSON properties. But, using the case-sensitive option will yield better performance.
+
+## Other Serialization
+
+Protobuf is a recommended serialization method. Please read [this article](https://christianfindlay.com/2020/01/10/protobuf-web-api-in-c/) about Protobuf serialization.
