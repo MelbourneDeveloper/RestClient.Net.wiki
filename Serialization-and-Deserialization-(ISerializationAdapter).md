@@ -29,3 +29,18 @@ public class NewtonsoftSerializationAdapter : ISerializationAdapter
     #endregion
 }
 ```
+
+### Default JSON Serialization Adapter
+
+RestClient 3.1 on .NET Core 3.0 introduces the default serialization method which uses [System.Text.Json](https://docs.microsoft.com/en-us/dotnet/api/system.text.json?view=netcore-3.1). This library comes packaged with .NET Core but doesn't exist on other platforms. Over time, this will most likely become the recommended serialization adapter, but there are some differences between this library and Newtsonsoft so it remains slightly experimental until it is accepted as a replacement for Newtsonsoft by the community. 
+
+This is an example. Notice that it does not require a serialization adapter as part of the constructor.
+
+```cs
+public async Task GetDefaultSerializationRestCountries()
+{
+    var baseUri = new Uri("https://restcountries.eu/rest/v2/");
+    var client = new Client(baseUri);
+    List<RestCountry> countries = await client.GetAsync<List<RestCountry>>();
+}
+```
