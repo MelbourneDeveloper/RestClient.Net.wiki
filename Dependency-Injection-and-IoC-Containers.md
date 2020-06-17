@@ -26,38 +26,38 @@ It allows for Unit Testing with no coupling with the RestClient.Net implementati
 
 This example uses StructureMap as an IoC container.
 
-[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/b85623345e704f2578f18b4de9af8f06431605ce/RestClient.Net.UnitTests/MicrosoftDependencyInjectionTests.cs#L77)
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/920832c74eecc570a8d234f469106f041f88ed16/src/RestClient.Net.UnitTests/MicrosoftDependencyInjectionTests.cs#L112)
 ```cs
 var container = new Container(c =>
 {
-  c.Scan(s =>
-  {
+c.Scan(s =>
+{
     s.TheCallingAssembly();
     s.WithDefaultConventions();
-  });
-
-  c.For<IClientFactory>().Use<ClientFactory>();
-  c.For<IHttpClientFactory>().Use<DefaultHttpClientFactory>();
-  c.For<ILogger>().Use<ConsoleLogger>();
-  c.For<ISerializationAdapter>().Use<NewtonsoftSerializationAdapter>();
 });
 
-var clientFactory = container.GetInstance<IClientFactory>();
-var client = clientFactory.CreateClient("Test");
+c.For<CreateClient>().Use<CreateClient>(con => new ClientFactory(con.GetInstance<ISerializationAdapter>(), con.GetInstance<CreateHttpClient>(), null).CreateClient);
+c.For<CreateHttpClient>().Use<CreateHttpClient>(con => new DefaultHttpClientFactory().CreateClient);
+c.For<ILogger>().Use<ConsoleLogger>();
+c.For<ISerializationAdapter>().Use<NewtonsoftSerializationAdapter>();
+});
+
+var clientFactory = container.GetInstance<CreateClient>();
+var client = clientFactory("Test");
 ```
+
 This example uses a Microsoft Dependency Injection IoC container.
 
-[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/b85623345e704f2578f18b4de9af8f06431605ce/RestClient.Net.UnitTests/MicrosoftDependencyInjectionTests.cs#L61)
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/920832c74eecc570a8d234f469106f041f88ed16/src/RestClient.Net.UnitTests/MicrosoftDependencyInjectionTests.cs#L97)
 ```cs
 var serviceCollection = new ServiceCollection();
 var baseUri = new Uri("https://restcountries.eu/rest/v2/");
 serviceCollection.AddSingleton(typeof(ISerializationAdapter), typeof(NewtonsoftSerializationAdapter));
-serviceCollection.AddSingleton(typeof(IClientFactory), typeof(ClientFactory));
 serviceCollection.AddSingleton(typeof(ILogger), typeof(ConsoleLogger));
 serviceCollection.AddSingleton<MockAspController>();
 serviceCollection.AddHttpClient("test", (c) => { c.BaseAddress = baseUri; });
 serviceCollection.AddDependencyInjectionMapping();
 var serviceProvider = serviceCollection.BuildServiceProvider();
 var mockAspController = serviceProvider.GetService<MockAspController>();
-var reponse = await mockAspController.Client.GetAsync<List<RestCountry>>();
+var response = await mockAspController.Client.GetAsync<List<RestCountry>>();
 ```
