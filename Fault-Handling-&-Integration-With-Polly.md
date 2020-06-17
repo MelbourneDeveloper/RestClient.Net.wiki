@@ -4,36 +4,33 @@ The [`Client`](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/
 
 Here is an example that would normally appear in ASP.NET Core style usage but can be used on any platform where the Microsoft IoC container is used. Please see this [article](https://docs.microsoft.com/en-us/dotnet/architecture/microservices/implement-resilient-applications/implement-http-call-retries-exponential-backoff-polly) for more context.
 
-[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/204e89ea2fcf45b1803f9912118080d429024ff8/RestClient.Net.UnitTests/PollyTests.cs#L63)
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/5b0183170999ca45ea3ff853d6a90c3320047a6c/src/RestClient.Net.UnitTests/PollyTests.cs#L63)
 ```cs
 //Configure a Polly policy
 var policy = HttpPolicyExtensions
     .HandleTransientHttpError()
     .OrResult(msg => msg.StatusCode == System.Net.HttpStatusCode.NotFound)
-    .WaitAndRetryAsync(6, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2,retryAttempt)));
+    .WaitAndRetryAsync(6, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
 
 //Create a Microsoft IoC Container
 var serviceCollection = new ServiceCollection();
 var baseUri = new Uri("https://restcountries.eu/rest/v2/");
 serviceCollection.AddSingleton(typeof(ISerializationAdapter), typeof(NewtonsoftSerializationAdapter));
-            
-//Use the defult RestClient.Net client factory
-serviceCollection.AddSingleton(typeof(IClientFactory), typeof(ClientFactory));
 serviceCollection.AddSingleton(typeof(ILogger), typeof(ConsoleLogger));
 
 //Add the Polly policy to the named HttpClient instance
 serviceCollection.AddHttpClient("rc", (c) => { c.BaseAddress = baseUri; }).
     SetHandlerLifetime(TimeSpan.FromMinutes(5)).
     AddPolicyHandler(policy);
-            
+
 //Provides mapping for Microsoft's IHttpClientFactory (This is what makes the magic happen)
 serviceCollection.AddDependencyInjectionMapping();
 
 var serviceProvider = serviceCollection.BuildServiceProvider();
-var clientFactory = serviceProvider.GetService<IClientFactory>();
+var clientFactory = serviceProvider.GetService<CreateClient>();
 
 //Create a Rest Client that will get the HttpClient by the name of rc
-var client = clientFactory.CreateClient("rc");
+var client = clientFactory("rc");
 
 //Make the call
 var response = await client.GetAsync<List<RestCountry>>();
@@ -41,39 +38,38 @@ var response = await client.GetAsync<List<RestCountry>>();
 
 Policies can also be applied manually like so. this code uses Polly to handle transient errors, but it's also possible to manually handle retries without Polly.
 
-[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/204e89ea2fcf45b1803f9912118080d429024ff8/RestClient.Net.UnitTests/PollyTests.cs#L22)
+[Code Reference](https://github.com/MelbourneDeveloper/RestClient.Net/blob/5b0183170999ca45ea3ff853d6a90c3320047a6c/src/RestClient.Net.UnitTests/PollyTests.cs#L24)
 ```cs
 var tries = 0;
 
 var policy = HttpPolicyExtensions
-.HandleTransientHttpError()
-.OrResult(response => response.StatusCode == HttpStatusCode.NotFound)
-.RetryAsync(3);
+    .HandleTransientHttpError()
+    .OrResult(response => response.StatusCode == HttpStatusCode.NotFound)
+    .RetryAsync(3);
 
 var client = new Client(
-new ProtobufSerializationAdapter(),
-null,
-new Uri(UnitTests.LocalBaseUriString),
-logger: null,
-httpClientFactory: UnitTests.GetTestClientFactory(),
-sendHttpRequestFunc: (httpClient, httpRequestMessageFunc, cancellationToken) =>
-{
-    return policy.ExecuteAsync(() =>
+    new ProtobufSerializationAdapter(),
+    null,
+    new Uri(UnitTests.LocalBaseUriString),
+    logger: null,
+    createHttpClient: UnitTests.GetTestClientFactory().CreateClient,
+    sendHttpRequestFunc: (httpClient, httpRequestMessageFunc, logger, cancellationToken) =>
     {
-        //This is code overrides the standard functionality inside the Client's SendAsync method and allows retries 
+        return policy.ExecuteAsync(() =>
+        {
+            var httpRequestMessage = httpRequestMessageFunc.Invoke();
 
-        var httpRequestMessage = httpRequestMessageFunc.Invoke();
-
-        //On the third try change the Url to a the correct one
-        if (tries == 2) httpRequestMessage.RequestUri = new Uri("Person", UriKind.Relative);
-        tries++;
-
-        return httpClient.SendAsync(httpRequestMessage, cancellationToken);
+            //On the third try change the Url to a the correct one
+            if (tries == 2) httpRequestMessage.RequestUri = new Uri("Person", UriKind.Relative);
+            tries++;
+            return httpClient.SendAsync(httpRequestMessage, cancellationToken);
+        });
     });
-});
 
 var person = new Person { FirstName = "Bob", Surname = "Smith" };
 
 //Note the Uri here is deliberately incorrect. It will cause a 404 Not found response. This is to make sure that polly is working
 person = await client.PostAsync<Person, Person>(person, new Uri("person2", UriKind.Relative));
+Assert.AreEqual("Bob", person.FirstName);
+Assert.AreEqual(3, tries);
 ```
