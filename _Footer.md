@@ -1,1 +1,1 @@
-[Quick Start](https://github.com/MelbourneDeveloper/RestClient.Net/wiki/Quick-Start)
+[Quick Start](https://github.com/MelbourneDeveloper/RestClient.Net/wiki/Quick-Start-&-Samples)
