@@ -30,20 +30,22 @@ This example uses StructureMap as an IoC container.
 ```cs
 var container = new Container(c =>
 {
-c.Scan(s =>
-{
-    s.TheCallingAssembly();
-    s.WithDefaultConventions();
-});
+    c.Scan(s =>
+    {
+        s.TheCallingAssembly();
+        s.WithDefaultConventions();
+    });
 
-c.For<CreateClient>().Use<CreateClient>(con => new ClientFactory(con.GetInstance<ISerializationAdapter>(), con.GetInstance<CreateHttpClient>(), null).CreateClient);
-c.For<CreateHttpClient>().Use<CreateHttpClient>(con => new DefaultHttpClientFactory().CreateClient);
-c.For<ILogger>().Use<ConsoleLogger>();
-c.For<ISerializationAdapter>().Use<NewtonsoftSerializationAdapter>();
+    c.For<CreateClient>().Use<CreateClient>(con => new ClientFactory(con.GetInstance<ISerializationAdapter>(), con.GetInstance<CreateHttpClient>(), null).CreateClient);
+    c.For<CreateHttpClient>().Use<CreateHttpClient>(con => new DefaultHttpClientFactory().CreateClient);
+    c.For<ILogger>().Use<ConsoleLogger>();
+    c.For<ISerializationAdapter>().Use<NewtonsoftSerializationAdapter>();
 });
 
 var clientFactory = container.GetInstance<CreateClient>();
 var client = clientFactory("Test");
+Assert.IsNotNull(client);
+Assert.AreEqual("Test", client.Name);
 ```
 
 This example uses a Microsoft Dependency Injection IoC container.
