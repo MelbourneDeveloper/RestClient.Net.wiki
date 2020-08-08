@@ -9,8 +9,6 @@ var client = new Client(null);
 
 To ensure that your code is compatible between .NET 4.5 and other platforms, you should use JSON serialization that exists on .NET 4.5 such as the Newtsonsoft serialization adapter.
 
-.NET 
-
 ## JSON Serialization
 
 ### Newtonsoft
