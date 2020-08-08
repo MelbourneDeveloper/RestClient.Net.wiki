@@ -1,4 +1,15 @@
-Clients achieve serialization and deserialization with implementations of [ISerializationAdapter](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net.Abstractions/ISerializationAdapter.cs). It means that RestClient.Net does not depend on any external serialization libraries. RestClient.Net can use any serialization. The aim is to follow the dependency injection pattern and not force developers to download libraries that they don't need.
+Clients achieve serialization and deserialization with implementations of [ISerializationAdapter](https://github.com/MelbourneDeveloper/RestClient.Net/blob/master/RestClient.Net.Abstractions/ISerializationAdapter.cs). RestClient.Net can use any serialization method. It means that RestClient.Net does not depend on any external serialization libraries other than the default [`System.Text.Json`](https://docs.microsoft.com/en-us/dotnet/api/system.text.json?view=netcore-3.1) serialization.  The aim is to follow the dependency injection pattern and not force developers to download libraries that they don't need.
+
+All platforms other than .NET 4.5 depend on the `System.Text.Json` namespace. .NET Core automatically has this namespace but other platforms require the NuGet dependency. .NET 4.5 does not support this NuGet package and therefore does not have a default serialization adapter. If you target .NET 4.5 and require JSON serialization, you must manually add it. This is the reason that the `Client` constructor is different for .NET 4.5. If you do not specify a serialization adapter as an argument to the constructor on .NET 4.5 you will see this exception:
+
+var client = new Client(null);
+
+> System.ArgumentNullException: 'Value cannot be null.
+> Parameter name: serializationAdapter'
+
+To ensure that your code is compatible between .NET 4.5 and other platforms, you should use JSON serialization that exists on .NET 4.5 such as the Newtsonsoft serialization adapter.
+
+.NET 
 
 ## JSON Serialization
 
