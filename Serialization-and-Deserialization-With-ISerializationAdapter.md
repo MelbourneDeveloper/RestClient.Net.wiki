@@ -16,7 +16,6 @@ RestClient.Net does not come with the most popular JSON library Newtonsoft.Json 
 
 ```cs
 using Newtonsoft.Json;
-using RestClient.Net.Abstractions;
 using System.Text;
 
 namespace RestClient.Net
@@ -24,19 +23,14 @@ namespace RestClient.Net
     public class NewtonsoftSerializationAdapter : ISerializationAdapter
     {
         #region Implementation
-        public TResponseBody Deserialize<TResponseBody>(Response response)
+        public TResponseBody? Deserialize<TResponseBody>(byte[] responseData, IHeadersCollection? responseHeaders)
         {
             //Note: on some services the headers should be checked for encoding 
-            var markup = Encoding.UTF8.GetString(response.GetResponseData());
+            var markup = Encoding.UTF8.GetString(responseData);
 
             object markupAsObject = markup;
 
-            if (typeof(TResponseBody) == typeof(string))
-            {
-                return (TResponseBody)markupAsObject;
-            }
-
-            return JsonConvert.DeserializeObject<TResponseBody>(markup);
+            return typeof(TResponseBody) == typeof(string) ? (TResponseBody)markupAsObject : JsonConvert.DeserializeObject<TResponseBody>(markup);
         }
 
         public byte[] Serialize<TRequestBody>(TRequestBody value, IHeadersCollection requestHeaders)
@@ -50,6 +44,7 @@ namespace RestClient.Net
         #endregion
     }
 }
+
 ```
 
 Usage
