@@ -63,9 +63,8 @@ This is an example. Notice that it does not require a serialization adapter as p
 ```cs
 public async Task GetDefaultSerializationRestCountries()
 {
-    var baseUri = new Uri("https://restcountries.eu/rest/v2/");
-    var client = new Client(baseUri);
-    var countries = await client.GetAsync<List<RestCountry>>();
+    using var client = new Client("https://restcountries.eu/rest/v2/".ToAbsoluteUrl());
+   var countries = await client.GetAsync<List<RestCountry>>();
 }
 ```
 
